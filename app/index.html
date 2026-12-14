@@ -743,7 +743,7 @@ html body .form label.chk{display:flex;align-items:center;gap:8px;grid-column:1/
     </div>
     <div class="bar">
       <div class="seg" id="kinds" role="group" aria-label="Type">
-        <button data-k="All" aria-pressed="true">All</button><button data-k="Tender" aria-pressed="false">Tenders</button><button data-k="Prequalification" aria-pressed="false">Prequalification</button><button data-k="Registration" aria-pressed="false">Supplier registration</button><button data-k="Repeat" aria-pressed="false">Repeat customers</button><button data-k="Partnership" aria-pressed="false">Joint ventures</button><button data-k="Event" aria-pressed="false">Trade fairs</button><button data-k="Funding" aria-pressed="false">Grants and programmes</button>
+        <button data-k="All" aria-pressed="true">All</button><button data-k="Tender" aria-pressed="false">Tenders</button><button data-k="Prequalification" aria-pressed="false">Prequalification</button><button data-k="Registration" aria-pressed="false">Supplier registration</button><button data-k="Repeat" aria-pressed="false">Repeat customers</button><button data-k="Partnership" aria-pressed="false">Joint ventures</button><button data-k="Event" aria-pressed="false">Trade fairs</button><button data-k="Funding" aria-pressed="false">Grants and programmes</button><button data-k="WOMEN" aria-pressed="false">Women, youth and STEM</button>
       </div>
       <button class="btn" id="addOppBtn" type="button">+ Add an opportunity</button>
     </div>
@@ -914,6 +914,8 @@ html body .form label.chk{display:flex;align-items:center;gap:8px;grid-column:1/
   const uid=p=>p+"-"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   const isYouth=r=>false;
   const isUS=r=>false;
+  const FOCUS_RE=/\b(women|woman|female|girls?|gender|youth|young|stem|agpo|science|technology|engineering|innovat)/i;
+  const isFocus=r=>r.kind!=="Holiday"&&((r.focus||[]).length>0||FOCUS_RE.test([r.title,r.summary,r.programme,r.notes].join(" ")));
   const isActive=r=>!["Pass","Closed"].includes(r.status)&&!(daysLeft(r.deadline)!==null&&daysLeft(r.deadline)<0);
   const newIds=()=>{const set=new Set((state.meta&&state.meta.newIds)||[]);try{const seen=tms(storeGet(sinceKey()))||Date.now()-864e5,day=isoDay(new Date(seen));state.rows.forEach(r=>{if(r.kind!=="Holiday"&&String(r.addedOn||"")>=day&&r.addedBy!==state.role)set.add(r.id);});}catch(_){}return set;};
   const appFor=id=>state.apps.find(a=>a.id===id||a.oppId===id);
@@ -1234,12 +1236,12 @@ html body .form label.chk{display:flex;align-items:center;gap:8px;grid-column:1/
     $("k-go").textContent=active.filter(r=>r.report&&r.report.verdict==="Go").length;
     $("k-act").textContent=state.apps.filter(a=>ACTIVE_STAGES.includes(a.stage)).length;
     const vis=r=>state.verdict!=="notpass"||notPass(r);const cnt={All:active.filter(vis).length,USGOV:active.filter(isUS).length,YOUTH:active.filter(isYouth).length,Holiday:state.rows.filter(r=>r.kind==="Holiday"&&isActive(r)).length};
-    ["Tender","Prequalification","Registration","Repeat","Partnership","Event","Funding"].forEach(k=>cnt[k]=active.filter(r=>vis(r)&&!isUS(r)&&r.kind===k).length);cnt.USGOV=active.filter(r=>vis(r)&&isUS(r)).length;cnt.YOUTH=active.filter(r=>vis(r)&&isYouth(r)).length;
+    ["Tender","Prequalification","Registration","Repeat","Partnership","Event","Funding"].forEach(k=>cnt[k]=active.filter(r=>vis(r)&&!isUS(r)&&r.kind===k).length);cnt.USGOV=active.filter(r=>vis(r)&&isUS(r)).length;cnt.YOUTH=active.filter(r=>vis(r)&&isYouth(r)).length;cnt.WOMEN=active.filter(r=>vis(r)&&isFocus(r)).length;
     document.querySelectorAll("#kinds button").forEach(b=>{let s=b.querySelector(".c");if(!s){s=document.createElement("span");s.className="c";b.appendChild(s);}s.textContent=cnt[b.dataset.k]==null?"":cnt[b.dataset.k];});
     $("usbar").hidden=state.kind!=="USGOV";
     const q=state.q.toLowerCase();
     let rows=state.rows.filter(r=>(state.closed||isActive(r)||(state.showPassed&&r.status==="Pass"&&!(daysLeft(r.deadline)!==null&&daysLeft(r.deadline)<0)))&&(state.closed||state.showSnz||!r.snoozeUntil||r.snoozeUntil<=isoDay(today()))
-      &&(state.kind==="USGOV"?(isUS(r)&&(!state.us||r.source===state.us)):state.kind==="YOUTH"?isYouth(r):(state.kind==="All"?r.kind!=="Holiday":(!isUS(r)&&r.kind===state.kind)))
+      &&(state.kind==="USGOV"?(isUS(r)&&(!state.us||r.source===state.us)):state.kind==="YOUTH"?isYouth(r):state.kind==="WOMEN"?isFocus(r):(state.kind==="All"?r.kind!=="Holiday":(!isUS(r)&&r.kind===state.kind)))
       &&(!state.status||r.status===state.status)&&(!state.practice||r.practice===state.practice)&&(!state.verdict||(state.verdict==="notpass"?!(r.report&&r.report.verdict==="Pass")||appFor(r.id)||state.showPassed:(r.report&&r.report.verdict===state.verdict)))
       &&(!state.onlyNew||ids.has(r.id))&&(!state.week||(()=>{const d=daysLeft(r.deadline);return d!==null&&d>=0&&d<=14;})())
       &&(!q||[r.title,r.issuer,r.country,r.summary,r.practice,r.notes].join(" ").toLowerCase().includes(q)));
@@ -1248,7 +1250,7 @@ html body .form label.chk{display:flex;align-items:center;gap:8px;grid-column:1/
     const list=$("list");
     const ae=document.activeElement;if(ae&&list.contains(ae)&&/TEXTAREA|INPUT/.test(ae.tagName)){state.pendingOpps=true;return;}
     if(!state.rows.length){list.innerHTML='<div class="empty">No opportunities yet. The morning scan adds them here, each with its deadline checked on the official page.</div>';return;}
-    if(!rows.length){const KE={Funding:"No grants or programmes open right now. Grants, accelerators, awards and fellowships for women entrepreneurs, young founders, STEM and clean energy businesses appear here.",Repeat:"No repeat-customer work yet. Past customers due for a service, battery replacement or an upgrade appear here: add one with “Add an opportunity” and choose Repeat customer.",Partnership:"No joint ventures yet. When a large tender needs a partner, or a main contractor needs a solar installer, it appears here. Add one with “Add an opportunity” and choose Joint venture or subcontract.",Event:"No trade fairs on the board. Solar and energy exhibitions in Kenya and the region appear here.",Registration:"No supplier registrations open right now. Agencies that are updating their supplier lists appear here.",Prequalification:"No prequalifications open right now. Agencies and NGOs inviting suppliers to prequalify appear here."};
+    if(!rows.length){const KE={WOMEN:"Nothing open for women, youth or STEM right now. Grants, AGPO reserved tenders, accelerators, awards and fellowships for women and young entrepreneurs and STEM businesses appear here.",Funding:"No grants or programmes open right now. Grants, accelerators, awards and fellowships for women entrepreneurs, young founders, STEM and clean energy businesses appear here.",Repeat:"No repeat-customer work yet. Past customers due for a service, battery replacement or an upgrade appear here: add one with “Add an opportunity” and choose Repeat customer.",Partnership:"No joint ventures yet. When a large tender needs a partner, or a main contractor needs a solar installer, it appears here. Add one with “Add an opportunity” and choose Joint venture or subcontract.",Event:"No trade fairs on the board. Solar and energy exhibitions in Kenya and the region appear here.",Registration:"No supplier registrations open right now. Agencies that are updating their supplier lists appear here.",Prequalification:"No prequalifications open right now. Agencies and NGOs inviting suppliers to prequalify appear here."};
       list.innerHTML=`<div class="empty">${esc(KE[state.kind]||"Nothing matches these filters.")}${state.kind==="All"||!KE[state.kind]?' <button class="linkbtn" data-clearf="1">Clear filters</button>':""}</div>`;return;}
     list.classList.toggle("compact",!!state.compact);
     const cardHTML=r=>{
