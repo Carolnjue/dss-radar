@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       DSS Opportunity Radar
  * Description:       Tenders and opportunities board for Dynamic Smart Systems. By Pentarch Systems.
- * Version:           1.0.0
+ * Version:           1.0.1
  * Author:            Pentarch Systems
  * Requires PHP:      7.4
  * Update URI:        https://github.com/Carolnjue/dss-radar
