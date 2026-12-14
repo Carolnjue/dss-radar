@@ -49,12 +49,13 @@ final class DSS_Radar_App {
 		if ( 'api/import.php' !== $rel && ! self::allowed() ) {
 			if ( 0 === strpos( $rel, 'api/' ) ) {
 				nocache_headers();
-				status_header( 401 );
+				status_header( is_user_logged_in() ? 403 : 401 );
 				header( 'Content-Type: application/json; charset=utf-8' );
 				echo wp_json_encode( array( 'code' => 'unauthenticated', 'error' => 'Please sign in.' ) );
 				exit;
 			}
-			wp_safe_redirect( home_url( '/desk/login/?next=/radar/' ) );
+			// Signed in without Radar access: back to the Desk, not a sign-in loop.
+			wp_safe_redirect( home_url( is_user_logged_in() ? '/desk/' : '/desk/login/?next=/radar/' ) );
 			exit;
 		}
 		if ( 0 === strpos( $rel, 'api/' ) && class_exists( 'DSS_Radar_Store' ) ) {
@@ -90,6 +91,9 @@ final class DSS_Radar_App {
 	public static function allowed() {
 		if ( ! is_user_logged_in() ) {
 			return false;
+		}
+		if ( function_exists( 'soko_can' ) ) {
+			return (bool) soko_can( 'soko_radar' ); // only roles given the Radar in Team and access
 		}
 		if ( function_exists( 'soko_is_staff' ) ) {
 			return (bool) soko_is_staff();
