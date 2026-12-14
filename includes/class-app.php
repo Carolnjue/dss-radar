@@ -45,6 +45,18 @@ final class DSS_Radar_App {
 			return;
 		}
 		$rel = substr( $path, strlen( self::ROUTE ) + 1 );
+		// Staff only: the board uses the same sign-in as the Dynamic Desk.
+		if ( 'api/import.php' !== $rel && ! self::allowed() ) {
+			if ( 0 === strpos( $rel, 'api/' ) ) {
+				nocache_headers();
+				status_header( 401 );
+				header( 'Content-Type: application/json; charset=utf-8' );
+				echo wp_json_encode( array( 'code' => 'unauthenticated', 'error' => 'Please sign in.' ) );
+				exit;
+			}
+			wp_safe_redirect( home_url( '/desk/login/?next=/radar/' ) );
+			exit;
+		}
 		if ( 0 === strpos( $rel, 'api/' ) && class_exists( 'DSS_Radar_Store' ) ) {
 			DSS_Radar_Store::handle( substr( $rel, 4 ) );
 			exit;
@@ -72,6 +84,17 @@ final class DSS_Radar_App {
 		header( 'Content-Length: ' . filesize( $file ) );
 		readfile( $file );
 		exit;
+	}
+
+	/** Signed in as Desk staff (owner, managers and the team the Desk lets in). */
+	public static function allowed() {
+		if ( ! is_user_logged_in() ) {
+			return false;
+		}
+		if ( function_exists( 'soko_is_staff' ) ) {
+			return (bool) soko_is_staff();
+		}
+		return current_user_can( 'edit_posts' );
 	}
 
 	private static function not_found() {

@@ -1,12 +1,12 @@
 /*!
  * DSS Opportunity Radar — hosted data adapter (by Pentarch Systems).
  * Load BEFORE the board's main script:  <script src="db-adapter.js"></script>
- * Gives the board the same window.claude.use("db" | "user" | "sample" | "downloads") interface it uses in
+ * Gives the board the same window.pentarch.use("db" | "user" | "sample" | "downloads") interface it uses in
  * the preview, backed by the PHP API in ./api/ (session sign-in, polling sync, optimistic writes, Admin proxy).
  */
 (function () {
   "use strict";
-  if (window.claude && window.claude.use) return; // already running inside the preview viewer
+  if (window.pentarch && window.pentarch.use) return; // already running inside the preview viewer
 
   var script = document.currentScript;
   var NONCE = (script && (script.nonce || script.getAttribute("nonce"))) || "";
@@ -313,7 +313,7 @@
     get name() { return me && me.name; }, get email() { return me && me.email; }, get role() { return me && me.role; },
     signOut: signOut
   };
-  window.claude = {
+  window.pentarch = {
     use: function (name) {
       // The board subscribes straight away; snapshots arrive as soon as the first sync lands.
       if (name === "db") return whenSignedIn().then(function () { return db; });

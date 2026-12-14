@@ -79,9 +79,10 @@ final class DSS_Radar_Store {
 				if ( 'POST' === $m ) {
 					self::out( 200, array( 'ok' => true ) );
 				}
+				$u = wp_get_current_user();
 				self::out( 200, array(
-					'user' => array( 'name' => 'Office', 'email' => '', 'role' => 'admin', 'canWrite' => true, 'costView' => true, 'manage' => true ),
-					'csrf' => 'open',
+					'user' => array( 'name' => $u && $u->ID ? $u->display_name : 'Office', 'email' => $u && $u->ID ? $u->user_email : '', 'role' => 'admin', 'canWrite' => true, 'costView' => true, 'manage' => true ),
+					'csrf' => wp_create_nonce( 'dss_radar' ),
 				) );
 				break;
 			case 'sync.php':
@@ -93,6 +94,10 @@ final class DSS_Radar_Store {
 			case 'docs.php':
 				if ( 'POST' !== $m ) {
 					self::fail( 405, 'Use POST.' );
+				}
+				$tok = isset( $_SERVER['HTTP_X_CSRF_TOKEN'] ) ? sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_CSRF_TOKEN'] ) ) : '';
+				if ( ! wp_verify_nonce( $tok, 'dss_radar' ) ) {
+					self::fail( 403, 'The page has expired. Refresh and try again.', 'permission-denied' );
 				}
 				self::write( self::body() );
 				break;

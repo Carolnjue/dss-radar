@@ -1,6 +1,5 @@
 <!doctype html><html lang="en-GB" data-theme="light"><head><meta charset=utf8><meta name="referrer" content="same-origin"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Dynamic Smart Systems · Opportunity Radar</title>
-<meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="font" type="font/woff2" crossorigin href="https://fonts.gstatic.com/s/inter/v21/UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7.woff2">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="https://fonts.gstatic.com/s/montserrat/v31/JTUSjIg1_i6t8kCHKm459Wlhyw.woff2">
@@ -316,7 +315,7 @@ label.chk{font-size:13.5px;color:var(--ink-2);display:flex;gap:6px;align-items:c
 .person .r{font-size:13px;color:var(--ink-2)}
 .person ul{margin:0;padding-left:18px;font-size:13.5px}
 .av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;background:#24407e;font-size:14px;flex:none}
-.av.claude{background:var(--green)}
+.av.assist{background:var(--green)}
 .ph{display:flex;gap:10px;align-items:center}
 .lib{display:grid;gap:10px}
 .stat{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;font-size:13.5px}
@@ -461,7 +460,7 @@ ul.needs li::before{content:"";position:absolute;left:9px;top:8px;width:9px;heig
 
 .rc{background:#c8441f}
 .vbadge.v-Go{background:#17803f}.vbadge.v-Watch{background:#f7941d;color:#2b1600}
-.av.claude{background:#c46a00}
+.av.assist{background:#c46a00}
 :root[data-theme="dark"] .tip .ic{color:#0d1526}
 .ct.hot{background:#c8441f}
 
@@ -883,10 +882,10 @@ html body .form label.chk{display:flex;align-items:center;gap:8px;grid-column:1/
 (function(){
   "use strict";
   /* ================= constants ================= */
-  const PEOPLE={admin:{name:"Office",short:"Office"},director:{name:"Director",short:"Director"},sales:{name:"Sales and bids",short:"Sales"},tech:{name:"Technical lead",short:"Technical"},claude:{name:"Admin",short:"Admin"}};
-  const HUMANS=["director","sales","tech"], OWNERS=["claude","director","sales","tech"];
+  const PEOPLE={admin:{name:"Office",short:"Office"},director:{name:"Director",short:"Director"},sales:{name:"Sales and bids",short:"Sales"},tech:{name:"Technical lead",short:"Technical"},assist:{name:"Admin",short:"Admin"}};
+  const HUMANS=["director","sales","tech"], OWNERS=["assist","director","sales","tech"];
   const personOnly=r=>/^(go \/ no-go|decision|signatures|submission|company documents|finance)$/i.test(String(r.group||""))||/no-go|sign|upload|portal|certificate|\bfee|security|bid bond/i.test(String(r.label||""));
-  const handTo=r=>OWNERS.filter(o=>o!==r.owner&&!(o==="claude"&&personOnly(r)));
+  const handTo=r=>OWNERS.filter(o=>o!==r.owner&&!(o==="assist"&&personOnly(r)));
   const STATUSES=["New","Shortlisted","Applying","Submitted","Won","Pass","Closed"];
   const STAGES=[["Queued","Being read by Admin"],["Preparing","Preparing"],["Waiting","Waiting on a person"],["Completed","Completed: check & submit"],["Submitted","Submitted"],["Won","Won"],["Lost","Not selected"],["Dropped","Dropped"]];
   const STAGE_GROUP={Queued:"ongoing",Preparing:"ongoing",Waiting:"ongoing",Completed:"completed",Submitted:"submitted",Won:"closed",Lost:"closed",Dropped:"closed"};
@@ -926,7 +925,7 @@ html body .form label.chk{display:flex;align-items:center;gap:8px;grid-column:1/
   const stageLabel=s=>(STAGES.find(x=>x[0]===s)||[s,s])[1];
   const taskDue=(a,r)=>r.due||a.deadline||"";
   const isOverdue=(a,r)=>{const d=daysLeft(r.due);return r.status!=="done"&&d!==null&&d<0;};
-  function personTasks(who){const out=[];state.apps.forEach(a=>{if(!ACTIVE_STAGES.includes(a.stage)&&a.stage!=="Submitted")return;reqs(a).forEach((r,i)=>{if(a.stage==="Submitted"&&!["Submission","Decision","Partners & outreach"].includes(r.group))return;if(r.owner&&r.owner!=="claude"&&r.status!=="done"&&(!who||r.owner===who))out.push({a,r,i});});});
+  function personTasks(who){const out=[];state.apps.forEach(a=>{if(!ACTIVE_STAGES.includes(a.stage)&&a.stage!=="Submitted")return;reqs(a).forEach((r,i)=>{if(a.stage==="Submitted"&&!["Submission","Decision","Partners & outreach"].includes(r.group))return;if(r.owner&&r.owner!=="assist"&&r.status!=="done"&&(!who||r.owner===who))out.push({a,r,i});});});
     out.sort((x,y)=>{const ox=isOverdue(x.a,x.r)?0:1,oy=isOverdue(y.a,y.r)?0:1;if(ox!==oy)return ox-oy;const dx=daysLeft(taskDue(x.a,x.r)),dy=daysLeft(taskDue(y.a,y.r));return (dx===null?1e9:dx)-(dy===null?1e9:dy);});return out;}
   const outboxItems=(status)=>{const out=[];state.apps.forEach(a=>emails(a).forEach((e,i)=>{if((e.status||"ready")===status)out.push({a,e,i});}));out.sort((x,y)=>{const dx=daysLeft(x.a.deadline),dy=daysLeft(y.a.deadline);return (dx===null?1e9:dx)-(dy===null?1e9:dy);});return out;};
   const nudgeStatus=n=>n.done?"done":(n.status||"open");
@@ -944,10 +943,10 @@ html body .form label.chk{display:flex;align-items:center;gap:8px;grid-column:1/
   const readyNow=()=>outboxItems("ready").filter(x=>!(x.e.notBefore&&x.e.notBefore>isoDay(today())));
   const ago=iso=>{const m=Math.max(0,Math.round((Date.now()-tms(iso))/60000));return m<1?"just now":m<60?m+" min ago":m<1440?Math.round(m/60)+" h ago":Math.round(m/1440)+" d ago";};
   const notPass=r=>(!(r.report&&r.report.verdict==="Pass")||!!appFor(r.id))&&!(r.snoozeUntil&&r.snoozeUntil>isoDay(today())&&!appFor(r.id));
-  const tName=t=>t.id==="claude"?"Admin":(t.name||"");
+  const tName=t=>t.id==="assist"?"Admin":(t.name||"");
   const safeUrl=u=>/^(https?:|mailto:)/i.test(String(u||"").trim())?String(u).trim():"#";
   const waLink=t=>"https://wa.me/?text="+encodeURIComponent(Array.from(String(t)).slice(0,3000).join(""));
-  const whoPill=o=>`<span class="pill ${o==="claude"?"ok":"info"}">${esc(short(o))}</span>`;
+  const whoPill=o=>`<span class="pill ${o==="assist"?"ok":"info"}">${esc(short(o))}</span>`;
   const dis=()=>state.canWrite?"":"disabled";
   async function copyText(t,btn){try{await navigator.clipboard.writeText(t);if(btn){const o=btn.textContent;btn.textContent="Copied";setTimeout(()=>btn.textContent=o,1500);}else toast("Copied");}catch(_){toast("Copying is blocked here. Select the text instead.");}}
   /* date inputs: typing fires "change" on every keystroke (year 0002, 0020, cleared value…). Hold the value while the field has focus and save on blur, Enter or a 1.5 s pause. */
@@ -1022,7 +1021,7 @@ html body .form label.chk{display:flex;align-items:center;gap:8px;grid-column:1/
     if(st!=="done"&&!inbox&&PEOPLE[n.to]&&n.to!=="admin")btns.push(`<a class="linkbtn" href="${esc(safeUrl(waLink("Hi "+short(n.to)+", "+n.text+(a?" ("+a.title+")":"")+"\nDetails are on the DSS Opportunity Radar.")))}" target="_blank" rel="noopener" title="Opens WhatsApp with this message; you choose the chat and press send">WhatsApp</a>`);
     const replying=state.editing.has("rp-"+n.id);
     return `<div class="nrow${st==="done"?" done":""}">
-      <div class="av${n.from==="claude"?" claude":""}" title="${esc(short(n.from))}">${esc(short(n.from).slice(0,1))}</div>
+      <div class="av${n.from==="assist"?" assist":""}" title="${esc(short(n.from))}">${esc(short(n.from).slice(0,1))}</div>
       <div style="min-width:0"><div class="hrow" style="align-items:flex-start;flex-wrap:nowrap"><div class="t">${esc(n.text)}</div>${stPill}</div>
         <div class="m">${mode==="sent"?"From "+esc(short(n.from))+" to "+esc(short(n.to)):"From "+esc(short(n.from))}${n.role?" · Role: "+esc(n.role):""}${a?" · "+esc(a.title):""} · ${esc(fmtTime(n.at))}</div>
         ${reps?`<div class="replies">${reps}</div>`:""}
@@ -1070,8 +1069,8 @@ html body .form label.chk{display:flex;align-items:center;gap:8px;grid-column:1/
   function activityFeed(){
     const all=[];state.apps.forEach(a=>(a.log||[]).forEach(l=>all.push({a,l})));
     all.sort((x,y)=>tms(y.l.at)-tms(x.l.at));
-    const f=state.actWho?all.filter(x=>x.l.who===state.actWho||(state.actWho==="claude"&&x.l.who==="admin")):all;
-    const chips=`<div class="chips" style="margin:0 0 6px">${[["","Everyone"],["claude","Admin"],["admin","Office"]].concat(HUMANS.map(h=>[h,short(h)])).map(([k,l])=>`<button class="btn ${state.actWho===k?"":"ghost"} sm" data-actwho="${k}">${esc(l)}</button>`).join("")}</div>`;
+    const f=state.actWho?all.filter(x=>x.l.who===state.actWho||(state.actWho==="assist"&&x.l.who==="admin")):all;
+    const chips=`<div class="chips" style="margin:0 0 6px">${[["","Everyone"],["assist","Admin"],["admin","Office"]].concat(HUMANS.map(h=>[h,short(h)])).map(([k,l])=>`<button class="btn ${state.actWho===k?"":"ghost"} sm" data-actwho="${k}">${esc(l)}</button>`).join("")}</div>`;
     return chips+(f.slice(0,state.actMore?60:10).map(x=>`<div><time>${esc(fmtTime(x.l.at))}</time><span><b>${esc(short(x.l.who))}</b> ${esc(x.l.text)} <button class="linkbtn" data-openapp="${esc(x.a.id)}">${esc(x.a.title.slice(0,48))}</button></span></div>`).join("")||'<span class="muted">No activity yet.</span>')+(f.length>10?`<button class="linkbtn" data-actmore="1">${state.actMore?"Show less":"Show more ("+f.length+")"}</button>`:"");
   }
   function sinceKey(){return "dss-seen-"+state.role;}
@@ -1261,11 +1260,11 @@ html body .form label.chk{display:flex;align-items:center;gap:8px;grid-column:1/
       const passing=state.passing===r.id;
       return `<article class="card${isNew?" is-new":""}${hol?" hol":""}${r.report&&r.report.verdict?" cv-"+esc(r.report.verdict):""}" data-id="${esc(r.id)}">
         <div class="${cls}"><div class="n">${n}</div>${u?`<div class="u">${u}</div>`:""}${d!==null&&d>=0?`<div class="d">${fmt(r.deadline)}</div>`:""}</div>
-        <div><div class="chips">${kindChip}${r.fit?`<span class="chip fit-${esc(r.fit)}">${esc(r.fit)} fit</span>`:""}${r.practice&&!isYouth(r)?`<span class="chip">${esc(r.practice)}</span>`:""}${(r.focus||[]).map(f=>`<span class="chip">${esc(f)}</span>`).join("")}${isNew?'<span class="chip newb">New</span>':""}${r.verified===false?'<span class="chip unv">Date to confirm</span>':""}${(()=>{const w=siteWarn(r,appFor(r.id));return w?`<span class="chip ${w.crit?"sitecrit":"unv"}">${esc(w.short)}</span>`:"";})()}${r.addedBy&&r.addedBy!=="claude"?`<span class="chip">Added by ${esc(short(r.addedBy))}</span>`:""}${app?`<span class="chip app">Application: ${esc(stageLabel(app.stage))}</span>`:""}</div>
+        <div><div class="chips">${kindChip}${r.fit?`<span class="chip fit-${esc(r.fit)}">${esc(r.fit)} fit</span>`:""}${r.practice&&!isYouth(r)?`<span class="chip">${esc(r.practice)}</span>`:""}${(r.focus||[]).map(f=>`<span class="chip">${esc(f)}</span>`).join("")}${isNew?'<span class="chip newb">New</span>':""}${r.verified===false?'<span class="chip unv">Date to confirm</span>':""}${(()=>{const w=siteWarn(r,appFor(r.id));return w?`<span class="chip ${w.crit?"sitecrit":"unv"}">${esc(w.short)}</span>`:"";})()}${r.addedBy&&r.addedBy!=="assist"?`<span class="chip">Added by ${esc(short(r.addedBy))}</span>`:""}${app?`<span class="chip app">Application: ${esc(stageLabel(app.stage))}</span>`:""}</div>
           <h3>${r.url?`<a href="${esc(safeUrl(r.url))}" target="_blank" rel="noopener">${esc(r.title)}</a>`:esc(r.title)}</h3>
           <div class="who">${esc(r.issuer||"")}${r.country?" · "+esc(r.country):""}</div>
           ${r.summary?`<p class="sum">${esc(r.summary)}</p>`:""}
-          <dl class="meta">${r.deadlineNote?`<dt>Closing</dt><dd>${esc(r.deadlineNote)}</dd>`:""}${r.eligibility?`<dt>Who can apply</dt><dd>${esc(r.eligibility)}</dd>`:""}${(()=>{const ap=appFor(r.id);if(ap){const nx=reqs(ap).filter(x=>x.status!=="done"&&x.owner&&x.owner!=="claude").sort((x,y)=>String(x.due||"9").localeCompare(String(y.due||"9")))[0];if(nx)return `<dt>Next step</dt><dd>${esc(nx.label)} (${esc(short(nx.owner))}${nx.due?", "+esc(fmtShort(nx.due)):""})</dd>`;}return r.action?`<dt>${hol?"Comms tip":"Next step"}</dt><dd>${esc(r.action)}</dd>`:"";})()}${r.value?`<dt>Value</dt><dd>${esc(r.value)}</dd>`:""}</dl>
+          <dl class="meta">${r.deadlineNote?`<dt>Closing</dt><dd>${esc(r.deadlineNote)}</dd>`:""}${r.eligibility?`<dt>Who can apply</dt><dd>${esc(r.eligibility)}</dd>`:""}${(()=>{const ap=appFor(r.id);if(ap){const nx=reqs(ap).filter(x=>x.status!=="done"&&x.owner&&x.owner!=="assist").sort((x,y)=>String(x.due||"9").localeCompare(String(y.due||"9")))[0];if(nx)return `<dt>Next step</dt><dd>${esc(nx.label)} (${esc(short(nx.owner))}${nx.due?", "+esc(fmtShort(nx.due)):""})</dd>`;}return r.action?`<dt>${hol?"Comms tip":"Next step"}</dt><dd>${esc(r.action)}</dd>`:"";})()}${r.value?`<dt>Value</dt><dd>${esc(r.value)}</dd>`:""}</dl>
           ${hol?"":reportBlock(r)}</div>
         <div class="side">
           ${hol?"":(app?`<button class="btn" data-openapp="${esc(app.id)}">Open application · ${progress(app)}%</button>`:(isActive(r)?`<button class="btn" data-start="${esc(r.id)}" ${dis()}>Start application</button>`:""))}
@@ -1317,7 +1316,7 @@ html body .form label.chk{display:flex;align-items:center;gap:8px;grid-column:1/
     const rows=state.apps.filter(a=>appGroup(a)===state.stage&&(!state.alead||a.lead===state.alead)&&(!q||[a.title,a.issuer,a.summary].join(" ").toLowerCase().includes(q))).sort((a,b)=>{const k=d=>d===null?1e9:d<0?1e8-d:d;return k(daysLeft(a.deadline))-k(daysLeft(b.deadline));});
     const el=$("apps");
     if(!rows.length){el.innerHTML=`<div class="empty" style="grid-column:1/-1">${state.stage==="ongoing"?'No applications in progress. Press "Start application" on any opportunity and Admin prepares it on its next run. <div style="margin-top:10px"><button class="btn sm" data-goto="opps|">See opportunities</button></div>':state.stage==="completed"?"Nothing waiting for a check. When Admin has drafted everything it can, the application moves here for a person to review and submit.":"Nothing here yet."}</div>`;return;}
-    el.innerHTML=rows.map(a=>{const _op=reqs(a).filter(x=>x.status!=="done").sort((x,y)=>String(x.due||"9").localeCompare(String(y.due||"9"))),nextUp=_op.find(x=>x.owner&&x.owner!=="claude")||_op[0],p=progress(a),people=reqs(a).filter(x=>x.owner!=="claude"&&x.status!=="done").length,cvs=(a.team||[]).filter(t=>t.cv!=="ready").length,mails=emails(a).filter(e=>(e.status||"ready")==="ready").length,od=reqs(a).filter(r=>isOverdue(a,r)).length;
+    el.innerHTML=rows.map(a=>{const _op=reqs(a).filter(x=>x.status!=="done").sort((x,y)=>String(x.due||"9").localeCompare(String(y.due||"9"))),nextUp=_op.find(x=>x.owner&&x.owner!=="assist")||_op[0],p=progress(a),people=reqs(a).filter(x=>x.owner!=="assist"&&x.status!=="done").length,cvs=(a.team||[]).filter(t=>t.cv!=="ready").length,mails=emails(a).filter(e=>(e.status||"ready")==="ready").length,od=reqs(a).filter(r=>isOverdue(a,r)).length;
       return `<button class="acard" data-openapp="${esc(a.id)}">
         <div class="top"><div style="min-width:0"><div class="chips"><span class="pill"${STAGE_TIP[a.stage]?` title="${esc(STAGE_TIP[a.stage])}"`:""}>${esc(stageLabel(a.stage))}</span>${a.kind?`<span class="pill">${esc(a.kind)}</span>`:""}${(()=>{const w=siteWarn(oppOf(a),a);return w?`<span class="pill ${w.crit?"crit":"warn"}">${esc(w.short)}</span>`:"";})()}</div><h4>${esc(a.title)}</h4><div class="who">${esc(a.issuer||"")}</div></div>${dayBox(a.deadline,a.deadlineNote)}</div>
         <div class="prog" aria-label="${p}% ready"><i style="width:${p}%"></i></div>
@@ -1433,7 +1432,7 @@ html body .form label.chk{display:flex;align-items:center;gap:8px;grid-column:1/
       if(a&&(k==="siteVisit"||k==="clarifyBy")&&patch[k]){const lbl=k==="siteVisit"?"Attend the site visit / pre-bid meeting":"Send clarification questions";if(!reqs(a).some(x=>x.label===lbl)){const due=k==="siteVisit"?patch[k]:(()=>{const d=parseD(patch[k]);d.setDate(d.getDate()-1);return isoDay(d);})();saveApp(a.id,{requirements:reqs(a).concat([{group:"Submission",label:lbl,owner:k==="siteVisit"?"tech":(a.lead||"sales"),status:"todo",due,addedBy:actor(),note:k==="siteVisit"?(o.siteVisitPlace||""):"Questions must reach the buyer by "+fmt(patch[k])+"."}])},"Added task: "+lbl);}}}
     catch(e){toast("Couldn't save. Try again.");}}
   function appDocs(a){const m=new Map();reqs(a).forEach(x=>{const d=docFor(x.label);if(d)m.set(d.id||d.name,d);});return [...m.values()];}
-  function subBlockers(a){const open=reqs(a).filter(x=>x.status!=="done"&&x.owner&&x.owner!=="claude"&&!/^follow up/i.test(x.label)).sort((x,y)=>(/no-go/i.test(y.label)-/no-go/i.test(x.label)));const out=open.slice(0,6).map(x=>x.label+" ("+short(x.owner)+")");if(num(a.bidValue)===null)out.push("Bid amount not set");const ex=appDocs(a).filter(d=>d.expires&&daysLeft(d.expires)!==null&&daysLeft(d.expires)<0);if(ex.length)out.push("Expired: "+ex.map(d=>d.name).join(", "));return out;}
+  function subBlockers(a){const open=reqs(a).filter(x=>x.status!=="done"&&x.owner&&x.owner!=="assist"&&!/^follow up/i.test(x.label)).sort((x,y)=>(/no-go/i.test(y.label)-/no-go/i.test(x.label)));const out=open.slice(0,6).map(x=>x.label+" ("+short(x.owner)+")");if(num(a.bidValue)===null)out.push("Bid amount not set");const ex=appDocs(a).filter(d=>d.expires&&daysLeft(d.expires)!==null&&daysLeft(d.expires)<0);if(ex.length)out.push("Expired: "+ex.map(d=>d.name).join(", "));return out;}
   const NOGO_WHY=["Not our product line","Can't meet a requirement","Price too low to win","Not enough time","Tender security too high","Other"];
   function whyPanel(a){const D=dis();if(a.stage==="Dropped")return `<div class="panel form"><h3 class="blk">Why we didn't bid</h3><div class="f2"><label>Reason<select data-why="nogo" ${D}><option value="">Choose…</option>${NOGO_WHY.map(w=>`<option${a.noGoReason===w?" selected":""}>${w}</option>`).join("")}</select></label><label>Note<input data-why="nogonote" value="${esc(a.noGoNote||"")}" placeholder="Anything to remember next time" ${D}></label></div></div>`;
     if(a.stage==="Won"||a.stage==="Lost"){const o=a.outcome||{};return `<div class="panel form"><h3 class="blk">${a.stage==="Won"?"Award details":"Outcome details"}</h3><div class="f2">${a.stage==="Lost"?`<label>Winning bidder<input data-why="o.winner" value="${esc(o.winner||"")}" ${D}></label><label>Winning price (KSh)<input data-why="o.price" inputmode="numeric" value="${esc(o.price||"")}" ${D}></label>`:""}<label>Our price (KSh)<input data-why="o.ours" inputmode="numeric" value="${esc(o.ours||a.bidValue||"")}" ${D}></label><label>${a.stage==="Won"?"Contract or LPO number":"Reason given"}<input data-why="o.reason" value="${esc(o.reason||"")}" ${D}></label></div></div>`;}
@@ -1475,7 +1474,7 @@ html body .form label.chk{display:flex;align-items:center;gap:8px;grid-column:1/
   /* ================= TEAM ================= */
   function renderTeam(){
     const people=state.team.filter(t=>t.type!=="partner").sort((a,b)=>(a.order||99)-(b.order||99)), partners=state.team.filter(t=>t.type==="partner").sort((a,b)=>(a.order||99)-(b.order||99));
-    const card=t=>`<div class="person"><div class="ph"><div class="av${t.id==="claude"?" claude":""}">${esc((tName(t)||"?").slice(0,1))}</div><div><h4>${esc(tName(t))}</h4><div class="r">${esc(t.role||"")}</div></div></div>
+    const card=t=>`<div class="person"><div class="ph"><div class="av${t.id==="assist"?" assist":""}">${esc((tName(t)||"?").slice(0,1))}</div><div><h4>${esc(tName(t))}</h4><div class="r">${esc(t.role||"")}</div></div></div>
       ${t.email?`<div class="r"><span style="user-select:all">${esc(t.email)}</span> · ${/@/.test(t.email)?`<a href="${esc(safeUrl("mailto:"+t.email.trim()))}">Email</a>`:`<a href="${esc("tel:"+t.email.replace(/[^0-9+]/g,""))}">Call</a> · <a href="${esc("https://wa.me/"+t.email.replace(/[^0-9]/g,"").replace(/^0/,"254"))}" target="_blank" rel="noopener">WhatsApp</a>`}</div>`:""}
       ${(t.does||[]).length?`<ul>${t.does.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}
       ${(t.cvs||[]).length?`<div class="r"><b>CVs:</b> ${t.cvs.map(c=>c.url?`<a href="${esc(safeUrl(c.url))}" target="_blank" rel="noopener">${esc(c.label)}</a>`:esc(c.label)).join(" · ")}</div>`:""}
@@ -1523,7 +1522,7 @@ html body .form label.chk{display:flex;align-items:center;gap:8px;grid-column:1/
     const scroll=el.scrollTop, r=reqs(a), D=dis();
     const groups={};r.forEach((x,i)=>{(groups[x.group||"Other"]=groups[x.group||"Other"]||[]).push([x,i]);});
     const team=a.team||[], cvReady=team.filter(t=>t.cv==="ready").length, mails=emails(a);
-    const human=r.filter(x=>x.owner!=="claude"&&x.status!=="done").length, done=r.filter(x=>x.status==="done").length;
+    const human=r.filter(x=>x.owner!=="assist"&&x.status!=="done").length, done=r.filter(x=>x.status==="done").length;
     const opp=state.rows.find(o=>o.id===a.oppId);
     el.innerHTML=`<div class="dhead"><button class="close" id="d-close" aria-label="Close">×</button>
       <div class="chips"><span class="pill"${STAGE_TIP[a.stage]?` title="${esc(STAGE_TIP[a.stage])}"`:""}>${esc(stageLabel(a.stage))}</span>${a.kind?`<span class="pill">${esc(a.kind)}</span>`:""}${a.deadline?`<span class="pill ${daysLeft(a.deadline)<=7?"crit":daysLeft(a.deadline)<=21?"warn":""}">Due ${esc(fmt(a.deadline))}</span>`:""}${opp&&opp.report?`<span class="pill v-${esc(opp.report.verdict)}">Admin: ${esc(vLabel(opp.report.verdict,opp))}</span>`:""}</div>
@@ -1532,8 +1531,8 @@ html body .form label.chk{display:flex;align-items:center;gap:8px;grid-column:1/
       <div class="counts"><span class="pill">${done}/${r.length} items done</span><span class="pill ${human?"warn":"ok"}">${human} for a person</span><span class="pill">${team.length} ${team.length===1?"person":"people"} · ${cvReady}/${team.length} CVs ready</span>${mails.length?`<span class="pill info">${(n=>n+" email"+(n===1?"":"s")+" to send")(mails.filter(e=>(e.status||"ready")==="ready").length)}</span>`:""}</div><div class="jump">${[["checklist","Checklist"],["people","People"],["emails","Emails"],["drafts","Drafts"],["equipment","Items"],["ai","Ask Admin"],["activity","Activity"]].filter(x=>x[0]!=="ai"||sample).map(x=>`<button data-jumpsec="${x[0]}">${x[1]}</button>`).join("")}<button data-copylink="${esc(a.id)}">Copy link</button></div></div>
     <div class="dbody">
       ${a.summary?`<p style="margin:0">${esc(a.summary)}</p>`:""}
-      ${a.claudeNote?`<div class="notice"><b>Admin's read:</b> ${esc(a.claudeNote)}</div>`:""}
-      ${(()=>{const open=(ACTIVE_STAGES.includes(a.stage)||a.stage==="Submitted"?reqs(a):[]).map((r,i)=>({a,r,i})).filter(x=>x.r.status!=="done"&&x.r.owner&&x.r.owner!=="claude").sort((x,y)=>String(x.r.due||"9").localeCompare(String(y.r.due||"9")));return open.length?`<div style="display:grid;gap:6px"><h3 class="blk" style="margin:0">Next up for a person</h3><div class="rows">${taskRow(open[0],true,true).replace(/<button class="btn ghost sm" data-openapp="[^"]*">Open<\/button>/,"")}</div></div>`:"";})()}
+      ${a.assistNote?`<div class="notice"><b>Admin's read:</b> ${esc(a.assistNote)}</div>`:""}
+      ${(()=>{const open=(ACTIVE_STAGES.includes(a.stage)||a.stage==="Submitted"?reqs(a):[]).map((r,i)=>({a,r,i})).filter(x=>x.r.status!=="done"&&x.r.owner&&x.r.owner!=="assist").sort((x,y)=>String(x.r.due||"9").localeCompare(String(y.r.due||"9")));return open.length?`<div style="display:grid;gap:6px"><h3 class="blk" style="margin:0">Next up for a person</h3><div class="rows">${taskRow(open[0],true,true).replace(/<button class="btn ghost sm" data-openapp="[^"]*">Open<\/button>/,"")}</div></div>`:"";})()}
       ${a.stage==="Queued"?'<div class="notice warn">Queued. Admin will read the tender and prepare this application on its next run (every morning). You can add tasks or notes in the meantime.</div>':""}
       <div class="dgrid">
         <label>Stage<select data-f="stage" ${D}>${STAGES.map(s=>`<option value="${s[0]}"${s[0]===a.stage?" selected":""}>${s[1]}</option>`).join("")}</select></label>
@@ -1556,7 +1555,7 @@ html body .form label.chk{display:flex;align-items:center;gap:8px;grid-column:1/
           <button class="check" data-s="${esc(x.status||"todo")}" data-cyc="${i}" aria-label="${esc(x.label)}: ${x.status==="done"?"done":x.status==="draft"?"drafted":"to do"}. Click to change" ${D}></button>
           <div><div class="t">${esc(x.label)} ${x.status!=="done"?docPill(x.label,a):""}</div>${x.note?`<div class="n">${esc(x.note)}</div>`:""}
             ${/no-go/i.test(x.label)&&x.status!=="done"&&ACTIVE_STAGES.includes(a.stage)?decisionCard(a):""}<div class="lk">${/no-go/i.test(x.label)&&x.status!=="done"&&ACTIVE_STAGES.includes(a.stage)?`<button class="btn sm" data-go="${esc(a.id)}|${i}" ${D}>Go</button><button class="btn ghost sm" data-nogo="${esc(a.id)}|${i}" ${D}>No-go: drop it</button>`:""}${x.decision?`<span class="pill ${x.decision==="go"?"ok":"crit"}">Decided: ${x.decision==="go"?"Go":"No-go"}${x.doneBy?" · "+esc(short(x.doneBy)):""}</span>`:""}${x.link?`<a class="small" href="${esc(safeUrl(x.link))}" target="_blank" rel="noopener">Open file</a>`:""}${state.editing.has("lk-"+a.id+"-"+i)?`<input placeholder="Paste a Drive or portal link" data-linkin="${i}" ${D}><button class="btn ghost sm" data-linksave="${i}" ${D}>Save link</button>`:`<button class="linkbtn small" data-linkedit="${i}" ${D}>${x.link?"Change link":"+ Add a link"}</button>`}</div></div>
-          <div class="ctl"><select data-own="${i}" aria-label="Owner" ${D}>${OWNERS.map(o=>`<option value="${o}"${x.owner===o?" selected":""}>${esc(short(o))}</option>`).join("")}</select><input type="date" data-due="${i}" value="${esc(x.due||"")}" aria-label="Due date" ${D}>${x.addedBy&&x.addedBy!=="claude"?`<button class="linkbtn" data-reqdel="${i}" ${D}>Remove</button>`:""}</div></div>`;}).join("")}</div>`).join(""):'<div class="empty">Admin has not read this tender yet. It lists the requirements on its next run.</div>'}
+          <div class="ctl"><select data-own="${i}" aria-label="Owner" ${D}>${OWNERS.map(o=>`<option value="${o}"${x.owner===o?" selected":""}>${esc(short(o))}</option>`).join("")}</select><input type="date" data-due="${i}" value="${esc(x.due||"")}" aria-label="Due date" ${D}>${x.addedBy&&x.addedBy!=="assist"?`<button class="linkbtn" data-reqdel="${i}" ${D}>Remove</button>`:""}</div></div>`;}).join("")}</div>`).join(""):'<div class="empty">Admin has not read this tender yet. It lists the requirements on its next run.</div>'}
         <div class="addrow"><input id="d-newreq" placeholder="Add a requirement or task" aria-label="New requirement or task" ${D}><select id="d-newown" aria-label="Who does it" ${D}>${OWNERS.map(o=>`<option value="${o}"${o===(HUMANS.includes(state.role)?state.role:(a.lead||"director"))?" selected":""}>${esc(short(o))}</option>`).join("")}</select><input type="date" id="d-newdue" aria-label="Due date" style="flex:0 1 150px" ${D}><button class="btn ghost" id="d-addreq" ${D}>Add</button></div>
       </div>
       <div style="display:grid;gap:8px" data-sec="people"><h3 class="blk">People and CVs${team.length?"":' <span class="muted" style="text-transform:none;letter-spacing:0">· none yet</span>'}</h3>
@@ -1595,7 +1594,7 @@ html body .form label.chk{display:flex;align-items:center;gap:8px;grid-column:1/
       <h2 id="d-title">${esc(r.title)}</h2><div class="who">${esc(r.issuer||"")}${r.country?" · "+esc(r.country):""}${r.practice?" · "+esc(r.practice):""}</div>
       <div class="btnrow" style="margin-top:10px">${app?`<button class="btn" data-openapp="${esc(app.id)}">Open application · ${progress(app)}%</button>`:act&&r.status!=="Pass"?`<button class="btn" data-start="${esc(r.id)}" ${D}>Start application</button>`:""}${r.url?`<a class="btn ghost" href="${esc(safeUrl(r.url))}" target="_blank" rel="noopener">Tender notice</a>`:""}${r.deadline&&act?`<button class="btn ghost" data-calopp="${esc(r.id)}">+ My calendar</button>`:""}<button class="btn ghost" data-copyopp="${esc(r.id)}">Copy for WhatsApp</button></div></div>
       <div class="dbody">${r.summary?`<p style="margin:0">${esc(r.summary)}</p>`:""}
-        <dl class="meta">${r.deadlineNote?`<dt>Closing</dt><dd>${esc(r.deadlineNote)}</dd>`:""}${r.eligibility?`<dt>Who can apply</dt><dd>${esc(r.eligibility)}</dd>`:""}${r.action?`<dt>Next step</dt><dd>${esc(r.action)}</dd>`:""}${r.value?`<dt>Value</dt><dd>${esc(r.value)}</dd>`:""}${r.source?`<dt>Found on</dt><dd>${esc(r.source)}</dd>`:""}${r.addedOn?`<dt>Added</dt><dd>${esc(fmt(r.addedOn))}${r.addedBy&&r.addedBy!=="claude"?" by "+esc(short(r.addedBy)):" by Admin"}</dd>`:""}${r.snoozeUntil&&r.snoozeUntil>isoDay(today())?`<dt>Snoozed</dt><dd>until ${esc(fmtShort(r.snoozeUntil))}</dd>`:""}</dl>
+        <dl class="meta">${r.deadlineNote?`<dt>Closing</dt><dd>${esc(r.deadlineNote)}</dd>`:""}${r.eligibility?`<dt>Who can apply</dt><dd>${esc(r.eligibility)}</dd>`:""}${r.action?`<dt>Next step</dt><dd>${esc(r.action)}</dd>`:""}${r.value?`<dt>Value</dt><dd>${esc(r.value)}</dd>`:""}${r.source?`<dt>Found on</dt><dd>${esc(r.source)}</dd>`:""}${r.addedOn?`<dt>Added</dt><dd>${esc(fmt(r.addedOn))}${r.addedBy&&r.addedBy!=="assist"?" by "+esc(short(r.addedBy)):" by Admin"}</dd>`:""}${r.snoozeUntil&&r.snoozeUntil>isoDay(today())?`<dt>Snoozed</dt><dd>until ${esc(fmtShort(r.snoozeUntil))}</dd>`:""}</dl>
         ${factsBlock(r,app,true)}
         ${reportBlock(r,true)}
         ${r.notes?`<div><h3 class="blk">Team notes</h3><pre style="white-space:pre-wrap;margin:0;font:inherit;font-size:13.5px">${esc(r.notes)}</pre></div>`:""}
@@ -1630,7 +1629,7 @@ html body .form label.chk{display:flex;align-items:center;gap:8px;grid-column:1/
     if(!db||!state.canWrite||state._starting===oppId)return;const o=state.rows.find(r=>r.id===oppId);if(!o)return;
     if(appFor(oppId)){openApp(appFor(oppId).id);return;}
     state._starting=oppId;setTimeout(()=>{if(state._starting===oppId)state._starting=null;},4000);
-    const doc={oppId,title:o.title,issuer:o.issuer||"",kind:o.kind||"",deadline:o.deadline||"",deadlineNote:o.deadlineNote||"",url:o.url||"",stage:"Queued",lead:state.role==="admin"?"director":state.role,reviewers:["director"],summary:o.summary||"",requirements:[{label:"Go or no-go",group:"Decision",owner:"director",status:"todo",addedBy:"system",due:(()=>{const d=new Date(today());d.setDate(d.getDate()+2);const dl=parseD(o.deadline);return isoDay(dl&&dl<d?dl:d);})()}].concat(((o.report&&o.report.needs)||[]).slice(0,10).map(n=>({label:String(n),group:"Documents",owner:"sales",status:"todo",addedBy:"claude",note:"From Admin's bid / no-bid report. Get a current copy ready for upload."}))),team:[],drafts:[],emails:[],equipment:[],links:o.url?[{label:"Official notice",url:o.url}]:[],log:[{at:nowISO(),who:actor(),text:"Started the application. Admin reads the tender and prepares it on its next run."}],createdAt:nowISO(),updatedAt:nowISO()};
+    const doc={oppId,title:o.title,issuer:o.issuer||"",kind:o.kind||"",deadline:o.deadline||"",deadlineNote:o.deadlineNote||"",url:o.url||"",stage:"Queued",lead:state.role==="admin"?"director":state.role,reviewers:["director"],summary:o.summary||"",requirements:[{label:"Go or no-go",group:"Decision",owner:"director",status:"todo",addedBy:"system",due:(()=>{const d=new Date(today());d.setDate(d.getDate()+2);const dl=parseD(o.deadline);return isoDay(dl&&dl<d?dl:d);})()}].concat(((o.report&&o.report.needs)||[]).slice(0,10).map(n=>({label:String(n),group:"Documents",owner:"sales",status:"todo",addedBy:"assist",note:"From Admin's bid / no-bid report. Get a current copy ready for upload."}))),team:[],drafts:[],emails:[],equipment:[],links:o.url?[{label:"Official notice",url:o.url}]:[],log:[{at:nowISO(),who:actor(),text:"Started the application. Admin reads the tender and prepares it on its next run."}],createdAt:nowISO(),updatedAt:nowISO()};
     try{await db.doc("applications/"+oppId).set(doc);if(!["Applying","Submitted","Won"].includes(o.status))await db.doc("opportunities/"+oppId).update({status:"Applying"});toast("Application started");state.openWait=oppId;setTimeout(()=>{if(state.openWait===oppId){state.openWait=null;if(state.open===oppId&&!state.apps.find(x=>x.id===oppId)){closeApp();toast("The application was saved but is taking a while to appear. Find it under Applications.");}}},8000);openApp(oppId);}
     catch(e){toast("Couldn't start the application. You may only have view access.");}
   }
@@ -1675,7 +1674,7 @@ html body .form label.chk{display:flex;align-items:center;gap:8px;grid-column:1/
     const md="# "+d.title+"\n\n"+String(d.body||"").replace(/\r/g,"");
     if(new TextEncoder().encode(md).length>31000){toast("This draft is too long to open as a document. Copy it instead.");return;}
     if(btn){btn.disabled=true;btn.textContent="Creating…";}
-    try{const res=await mcp.callTool("Claude Docs","batch",{container:{kind:"project",create:{name,doc:{markdown:md}}},batch:[]});const p=res&&res.payload||{};
+    try{const res=await mcp.callTool("Docs","batch",{container:{kind:"project",create:{name,doc:{markdown:md}}},batch:[]});const p=res&&res.payload||{};
       if(p.url){{const cur=state.apps.find(x=>x.id===a.id);if(cur)saveApp(a.id,{drafts:(cur.drafts||[]).map((x,j)=>j===i?Object.assign({},x,{link:p.url}):x)},"Opened \""+d.title+"\" as a document");}}toast(p.url?"Document created":"Document created. Find it in your Documents list.");}
     catch(err){if(btn){btn.disabled=false;btn.textContent="Open as a document (Word/PDF)";}
       const c=err&&err.code;toast(c==="approval_required"?"Creating a document needs your approval. Open the Radar in its full window and try again.":c==="tool_error"&&err.result&&err.result.structuredContent&&err.result.structuredContent.reason?"Couldn't create the document: "+err.result.structuredContent.reason:connErr(err,"Documents"));}
@@ -1685,7 +1684,7 @@ html body .form label.chk{display:flex;align-items:center;gap:8px;grid-column:1/
   function libContext(){return state.library.map(x=>"## "+x.title+" ("+x.category+")\n"+x.body).join("\n\n").slice(0,14000);}
   function appContext(a){
     const o=state.rows.find(r=>r.id===a.oppId)||{};
-    return ["TENDER: "+a.title,factsText(o),"Issuer: "+(a.issuer||""),"Deadline: "+(a.deadline||"none")+" "+(a.deadlineNote||""),"Summary: "+(a.summary||o.summary||""),"Eligibility: "+(o.eligibility||""),"Our role: "+(a.ourRole||""),"Admin's earlier read: "+(a.claudeNote||""),
+    return ["TENDER: "+a.title,factsText(o),"Issuer: "+(a.issuer||""),"Deadline: "+(a.deadline||"none")+" "+(a.deadlineNote||""),"Summary: "+(a.summary||o.summary||""),"Eligibility: "+(o.eligibility||""),"Our role: "+(a.ourRole||""),"Admin's earlier read: "+(a.assistNote||""),
       "Requirements:\n"+reqs(a).map(r=>"- ["+(r.status||"todo")+"] "+r.label+" (owner "+short(r.owner)+")"+(r.note?": "+r.note:"")).join("\n"),
       "Team:\n"+(a.team||[]).map(t=>"- "+t.role+": "+(t.person||"to find")+" (CV "+(t.cv||"missing")+")").join("\n"),
       "Existing drafts:\n"+(a.drafts||[]).map(d=>"### "+d.title+"\n"+String(d.body||"").slice(0,2500)).join("\n\n")].join("\n");
@@ -1732,7 +1731,7 @@ html body .form label.chk{display:flex;align-items:center;gap:8px;grid-column:1/
   bindF("lb-q","libq","input",debounce(renderLibrary,180));bindF("ob-mine","obMine","change",renderOutbox,true);bindF("c-hol","showHol","change",renderCal,true);bindF("c-tasks","showTasks","change",renderCal,true);bindF("cv-todo","cvTodo","change",renderTeam,true);bindF("c-who","cwho","change",renderCal);
   $("appsCopy").addEventListener("click",e=>{const rows=[["Application","Issuer","Stage","Lead","Deadline","Days left","% ready","Open tasks for people","Next step","Next owner","Next due"]];
     state.apps.slice().sort((x,y)=>{const dx=daysLeft(x.deadline),dy=daysLeft(y.deadline);return (dx===null?1e9:dx)-(dy===null?1e9:dy);}).forEach(a=>{const n=reqs(a).filter(x=>x.status!=="done").sort((x,y)=>String(x.due||"9").localeCompare(String(y.due||"9")))[0];const d=daysLeft(a.deadline);
-      rows.push([a.title,a.issuer||"",stageLabel(a.stage),short(a.lead||""),a.deadline||"",d===null?"":d,progress(a),reqs(a).filter(x=>x.owner!=="claude"&&x.status!=="done").length,n?n.label:"",n?short(n.owner):"",n&&n.due||""]);});
+      rows.push([a.title,a.issuer||"",stageLabel(a.stage),short(a.lead||""),a.deadline||"",d===null?"":d,progress(a),reqs(a).filter(x=>x.owner!=="assist"&&x.status!=="done").length,n?n.label:"",n?short(n.owner):"",n&&n.due||""]);});
     copyText(rows.map(r=>r.map(c=>String(c).replace(/[\t\r\n]+/g," ").replace(/^([=+\-@])/,"'$1")).join("\t")).join("\n"),e.currentTarget);});
   $("calMine").addEventListener("click",async e=>{const me=state.role;const end=new Date(today());end.setDate(end.getDate()+7);
     state.calForce=true;let its;try{its=calItems().filter(it=>{const d=parseD(it.date);return d&&d<=end&&it.type!=="Holiday"&&(!HUMANS.includes(me)||(it.type==="Task"?it.owner===me:(it.app&&it.app.lead===me)));});}finally{state.calForce=false;}
@@ -1949,7 +1948,7 @@ html body .form label.chk{display:flex;align-items:center;gap:8px;grid-column:1/
     if(ds.aiq){runAI("app",a.id,ds.aiq);return;}
     if(t.id==="ai-go"){const v=$("ai-in").value.trim();if(v)runAI("app",a.id,null,v);return;}
     if(t.id==="ai-copy"){copyText(state.ai.text,t);return;}
-    if(t.id==="ai-save"){const q=state.ai.ctx&&state.ai.ctx.q;const title={cover:"Form of tender (Admin)",approach:"Technical approach (Admin)",partner:"Supplier or partner email (Admin)",check:"Draft review (Admin)",missing:"What's missing (Admin)",boq:"Priced bill of quantities (Admin)"}[q]||"Admin's answer";setArr("drafts",arr=>arr.concat([{title,body:state.ai.text,status:"Draft",editedBy:"claude"}]),"Saved Admin's answer as a draft: "+title);toast("Saved as a draft");return;}
+    if(t.id==="ai-save"){const q=state.ai.ctx&&state.ai.ctx.q;const title={cover:"Form of tender (Admin)",approach:"Technical approach (Admin)",partner:"Supplier or partner email (Admin)",check:"Draft review (Admin)",missing:"What's missing (Admin)",boq:"Priced bill of quantities (Admin)"}[q]||"Admin's answer";setArr("drafts",arr=>arr.concat([{title,body:state.ai.text,status:"Draft",editedBy:"assist"}]),"Saved Admin's answer as a draft: "+title);toast("Saved as a draft");return;}
     if(t.id==="ai-mail"){const txt=state.ai.text;const m=txt.match(/^\s*Subject:\s*(.+)$/mi);const subject=m?m[1].trim():"";const body=m?txt.replace(m[0],"").trim():txt;setArr("emails",arr=>arr.concat([{to:"",cc:"",subject,body,status:"ready",sender:a.lead||"director",purpose:"Drafted with Admin",addedBy:actor()}]),"Saved Admin's email to the Outbox");toast("Saved to the Outbox. Add the recipient before sending.");return;}
   });
   document.addEventListener("change",e=>{const el=e.target.closest("[data-bmove]");if(!el||!el.value||!state.canWrite)return;const a=state.apps.find(x=>x.id===el.dataset.bmove);if(!a)return;const prev=a.stage,st=el.value;saveApp(a.id,{stage:st},"Moved to "+stageLabel(st));syncOpp(a,st);toast("Moved to "+stageLabel(st),()=>{saveApp(a.id,{stage:prev},"Moved back to "+stageLabel(prev));syncOpp(a,prev);});});
@@ -1986,17 +1985,17 @@ html body .form label.chk{display:flex;align-items:center;gap:8px;grid-column:1/
 
   window.addEventListener("beforeprint",()=>{const p=$("printdate");if(p)p.textContent="Printed "+new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"});});
   /* ================= boot ================= */
-  const savedRole=storeGet("dss-role");if(savedRole&&PEOPLE[savedRole]&&savedRole!=="claude")state.role=savedRole;
+  const savedRole=storeGet("dss-role");if(savedRole&&PEOPLE[savedRole]&&savedRole!=="assist")state.role=savedRole;
   document.querySelectorAll(".roles button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.role===state.role?"true":"false"));
   document.querySelectorAll("#kinds button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.k===state.kind?"true":"false"));
   const h0=location.hash.slice(1);let pendingApp=h0.startsWith("app-")?h0.slice(4):null,pendingOpp=h0.startsWith("opp-")?h0.slice(4):null;show(VIEWS.includes(h0)?h0:"desk");
   if(helperOn()&&storeGet("dss-tour-done")!=="1")setTimeout(()=>{if(state.tour==null&&!state.open)startTour();},900);
   (async function boot(){
-    if(!window.claude||!window.claude.use){$("note").innerHTML='<div class="notice">Sign in to see the live board.</div>';return;}
-    db=await window.claude.use("db");
-    const user=await window.claude.use("user").catch(()=>null);
+    if(!window.pentarch||!window.pentarch.use){$("note").innerHTML='<div class="notice">Sign in to see the live board.</div>';return;}
+    db=await window.pentarch.use("db");
+    const user=await window.pentarch.use("user").catch(()=>null);
     const H=window.DSSRadarHosted;
-    if(H){const rl=(user&&user.role)||H.role||storeGet("dss-role");if(rl&&PEOPLE[rl]&&rl!=="claude"){state.role=rl;storeSet("dss-role",rl);}
+    if(H){const rl=(user&&user.role)||H.role||storeGet("dss-role");if(rl&&PEOPLE[rl]&&rl!=="assist"){state.role=rl;storeSet("dss-role",rl);}
       const rs=document.querySelector(".roles");if(rs)rs.hidden=!(user&&user.manage===true);
       const mt=document.querySelector(".mtools");if(mt&&!$("signOutBtn")){mt.insertAdjacentHTML("beforeend",'<button class="themebtn" id="signOutBtn" type="button" hidden>Sign out</button>');$("signOutBtn").addEventListener("click",()=>{try{H.signOut();}catch(_){location.reload();}});}
       if(user&&user.canWrite===false)state.canWrite=false;
@@ -2011,7 +2010,7 @@ html body .form label.chk{display:flex;align-items:center;gap:8px;grid-column:1/
     const SIG={};const sub=(col,key,cb)=>db.collection(col).onSnapshot(s=>{if(col==="opportunities"&&!(s.metadata&&s.metadata.fromCache))ok();const v=s.docs.map(d=>{const o=Object.assign({},d.data(),{id:d.id});if(col==="library"&&LIBCAT[o.category])o.category=LIBCAT[o.category];if((col==="applications"||col==="opportunities")&&typeof o.title!=="string")o.title=o.title==null?"Untitled":String(o.title);return o;}),sg=JSON.stringify(v);if(SIG[col]===sg)return;SIG[col]=sg;state[key]=v;(cb||renderView)();},col==="opportunities"?fail:()=>{});
     sub("opportunities","rows",()=>{renderView();if(pendingOpp&&state.rows.find(r=>r.id===pendingOpp)){const id=pendingOpp;pendingOpp=null;openOpp(id);}});sub("applications","apps",()=>{renderView();if(pendingApp&&state.apps.find(a=>a.id===pendingApp)){const id=pendingApp;pendingApp=null;openApp(id);}});sub("nudges","nudges");sub("team","team");sub("library","library");sub("suppliers","suppliers");sub("pricelist","pricelist");sub("documents","docs");sub("pricewatch","pricewatch");
     db.doc("meta/scan").onSnapshot(s=>{state.meta=s.exists?s.data():null;renderScan();renderView();},()=>{});
-    Promise.all([Promise.resolve(null),window.claude.use("sample").catch(()=>null),window.claude.use("downloads").catch(()=>null)]).then(([m,s,d])=>{mcp=m;sample=s;downloads=d;renderView();});
+    Promise.all([Promise.resolve(null),window.pentarch.use("sample").catch(()=>null),window.pentarch.use("downloads").catch(()=>null)]).then(([m,s,d])=>{mcp=m;sample=s;downloads=d;renderView();});
   })();
 })();
 </script>
